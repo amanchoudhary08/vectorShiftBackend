@@ -15,10 +15,6 @@ app.add_middleware(
 )
 
 
-# -------------------------
-# Data models
-# -------------------------
-
 class Node(BaseModel):
     id: str
 
@@ -32,32 +28,17 @@ class Pipeline(BaseModel):
     nodes: List[Node]
     edges: List[Edge]
 
-
-# -------------------------
-# Helpers
-# -------------------------
-
 def is_dag(nodes: List[Node], edges: List[Edge]) -> bool:
-    """
-    Check if the graph is a Directed Acyclic Graph (DAG).
-    Uses Kahn's algorithm (topological sort).
-    Returns True if DAG, False if contains cycles or invalid.
-    """
-    # Initialize in_degree for ALL nodes (including isolated ones)
     graph = defaultdict(list)
     in_degree = {node.id: 0 for node in nodes}
 
-    # Build adjacency list and calculate in-degrees
     for edge in edges:
-        # Validate that edge endpoints exist in nodes
         if edge.source not in in_degree or edge.target not in in_degree:
-            # Edge references non-existent node
             return False
         
         graph[edge.source].append(edge.target)
         in_degree[edge.target] += 1
 
-    # Start with all nodes that have no incoming edges
     queue = deque([node_id for node_id, degree in in_degree.items() if degree == 0])
     visited = 0
 
@@ -69,13 +50,7 @@ def is_dag(nodes: List[Node], edges: List[Edge]) -> bool:
             if in_degree[neighbor] == 0:
                 queue.append(neighbor)
 
-    # If we visited all nodes, it's a DAG
     return visited == len(nodes)
-
-
-# -------------------------
-# Routes
-# -------------------------
 
 @app.get("/")
 def read_root():
